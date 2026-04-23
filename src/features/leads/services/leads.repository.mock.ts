@@ -66,6 +66,11 @@ export const mockLeadsRepository = {
     return applyLeadFilters(readAll(), filters, pagination);
   },
 
+  async listAll(): Promise<Lead[]> {
+    await simulatedLatency();
+    return [...readAll()];
+  },
+
   async getById(id: string): Promise<Lead | null> {
     await simulatedLatency();
     return readAll().find((lead) => lead.id === id) ?? null;
