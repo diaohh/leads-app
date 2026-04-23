@@ -1,6 +1,9 @@
+import dayjs from "dayjs";
 import { SOURCE_LABELS } from "@/features/leads/constants";
 import { LEAD_SOURCES, type Lead } from "@/features/leads/types";
 import type { LeadsStats, SourceStat } from "../types";
+
+const RECENT_WINDOW_DAYS = 7;
 
 export function computeLeadsStats(leads: Lead[]): LeadsStats {
   const total = leads.length;
@@ -33,5 +36,10 @@ export function computeLeadsStats(leads: Lead[]): LeadsStats {
     return a.label.localeCompare(b.label);
   });
 
-  return { total, averageBudget, budgetedCount, bySource };
+  const cutoff = dayjs().subtract(RECENT_WINDOW_DAYS, "day");
+  const recent7d = leads
+    .filter((lead) => dayjs(lead.createdAt).isAfter(cutoff))
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+
+  return { total, averageBudget, budgetedCount, bySource, recent7d };
 }

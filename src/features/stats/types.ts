@@ -1,4 +1,4 @@
-import type { LeadSource } from "@/features/leads/types";
+import type { Lead, LeadSource } from "@/features/leads/types";
 
 export type SourceStat = {
   source: LeadSource;
@@ -12,4 +12,5 @@ export type LeadsStats = {
   averageBudget: number | null;
   budgetedCount: number;
   bySource: SourceStat[];
+  recent7d: Lead[];
 };

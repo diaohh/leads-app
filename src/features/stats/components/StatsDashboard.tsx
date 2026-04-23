@@ -7,6 +7,7 @@ import { TotalLeadsCard } from "./cards/TotalLeadsCard";
 import { AverageBudgetCard } from "./cards/AverageBudgetCard";
 import { SourceBreakdown } from "./SourceBreakdown";
 import { SourceSegmentedBar } from "./SourceSegmentedBar";
+import { RecentLeadsCard } from "./RecentLeadsCard";
 import { StatsLoading } from "./states/StatsLoading";
 import { StatsError } from "./states/StatsError";
 
@@ -40,6 +41,8 @@ export function StatsDashboard() {
             bySource={query.data.bySource}
             total={query.data.total}
           />
+
+          <RecentLeadsCard leads={query.data.recent7d} />
         </Stack>
       )}
     </Stack>
