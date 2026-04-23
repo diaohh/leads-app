@@ -1,10 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useLeadsStatsQuery } from "@/features/stats/queries/use-leads-stats-query";
 import type { LeadsStats } from "@/features/stats/types";
-import { selectProvider } from "../providers";
+import {
+  generateSummary,
+  type GeneratedSummary,
+} from "../services/generate-summary";
 import {
   clearCachedSummary,
   getCachedSummary,
@@ -48,7 +51,6 @@ export type UseAiSummaryResult = {
 
 export function useAiSummary(): UseAiSummaryResult {
   const statsQuery = useLeadsStatsQuery();
-  const provider = useMemo(() => selectProvider(), []);
   const cached = useCachedSummary();
   const autoGenTriggered = useRef(false);
 
@@ -57,17 +59,14 @@ export function useAiSummary(): UseAiSummaryResult {
     isPending,
     isError: isMutationError,
     error: mutationError,
-  } = useMutation<CachedAiSummary, Error, AiSummaryInput>({
-    mutationFn: async (input) => {
-      const summary = await provider.generate(input);
-      return {
+  } = useMutation<GeneratedSummary, Error, AiSummaryInput>({
+    mutationFn: generateSummary,
+    onSuccess: ({ summary, model }) => {
+      setCachedSummary({
         summary,
+        model,
         generatedAt: new Date().toISOString(),
-        model: provider.model,
-      };
-    },
-    onSuccess: (result) => {
-      setCachedSummary(result);
+      });
     },
   });
 
