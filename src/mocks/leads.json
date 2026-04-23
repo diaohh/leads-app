@@ -1,0 +1,97 @@
+[
+  {
+    "id": "8f1b4e2a-3c5d-4e1a-9b7c-1d2e3f4a5b6c",
+    "name": "Ana María Gutiérrez",
+    "email": "ana.gutierrez@example.com",
+    "phone": "+57 300 111 2233",
+    "source": "instagram",
+    "productInterest": "Curso de copywriting",
+    "budget": 450,
+    "createdAt": "2026-04-22T14:32:00.000Z"
+  },
+  {
+    "id": "2a4c6e8b-1f3d-4b5a-8c9d-0e1f2a3b4c5d",
+    "name": "Carlos Rodríguez",
+    "email": "carlos.rod@example.com",
+    "phone": "+57 301 555 6677",
+    "source": "facebook",
+    "productInterest": "Mentoría 1:1",
+    "budget": 1800,
+    "createdAt": "2026-04-21T09:15:00.000Z"
+  },
+  {
+    "id": "5d7f9a2c-4e6b-4a1d-9f3e-5c7b9d1f3e5a",
+    "name": "Valentina López",
+    "email": "vale.lopez@example.com",
+    "source": "landing_page",
+    "productInterest": "Plantilla de embudo",
+    "budget": 120,
+    "createdAt": "2026-04-20T17:48:00.000Z"
+  },
+  {
+    "id": "9b3e5c7a-2d4f-4e6a-8b1c-3d5f7a9b1c3d",
+    "name": "Juan David Pérez",
+    "email": "juandavid@example.com",
+    "phone": "+57 302 444 8899",
+    "source": "referido",
+    "productInterest": "Pack de ebooks",
+    "budget": 80,
+    "createdAt": "2026-04-19T11:02:00.000Z"
+  },
+  {
+    "id": "1e3d5b7f-9c2a-4e6b-8d1f-2c4e6b8d0f2a",
+    "name": "Laura Martínez",
+    "email": "laura.mtz@example.com",
+    "phone": "+57 310 222 3344",
+    "source": "instagram",
+    "productInterest": "Programa avanzado",
+    "budget": 3200,
+    "createdAt": "2026-04-17T08:25:00.000Z"
+  },
+  {
+    "id": "6c8a0e2d-4b1f-4a3c-9e5b-7d9f1a3c5e7b",
+    "name": "Sebastián Ramírez",
+    "email": "sebas.ram@example.com",
+    "source": "otro",
+    "createdAt": "2026-04-15T22:10:00.000Z"
+  },
+  {
+    "id": "4f2a6d8c-1e3b-4c5a-8f9d-0b2d4f6a8c0e",
+    "name": "Isabella Torres",
+    "email": "isabella.t@example.com",
+    "phone": "+57 315 777 1212",
+    "source": "facebook",
+    "productInterest": "Asesoría de lanzamiento",
+    "budget": 950,
+    "createdAt": "2026-04-12T13:40:00.000Z"
+  },
+  {
+    "id": "7e9c1b3d-5a7f-4e1b-9d2c-4f6a8b0d2e4f",
+    "name": "Mateo Herrera",
+    "email": "mateo.herrera@example.com",
+    "phone": "+57 320 999 0011",
+    "source": "landing_page",
+    "productInterest": "Suscripción mensual",
+    "budget": 60,
+    "createdAt": "2026-04-08T07:55:00.000Z"
+  },
+  {
+    "id": "3b5d7f9a-2c4e-4b6d-8a1f-5e7c9a1b3d5f",
+    "name": "Camila Vargas",
+    "email": "camila.v@example.com",
+    "source": "referido",
+    "productInterest": "Bootcamp trimestral",
+    "budget": 5400,
+    "createdAt": "2026-04-03T19:22:00.000Z"
+  },
+  {
+    "id": "0a2c4e6b-8d1f-4a3b-5c7e-9f1b3d5f7a9c",
+    "name": "Andrés Felipe Castro",
+    "email": "andres.castro@example.com",
+    "phone": "+57 312 888 5566",
+    "source": "instagram",
+    "productInterest": "Consultoría estratégica",
+    "budget": 12000,
+    "createdAt": "2026-03-28T10:05:00.000Z"
+  }
+]
