@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Leads · One Million Copy",
+  title: "Leads App",
   description: "Gestión de leads para embudos de marketing.",
 };
 

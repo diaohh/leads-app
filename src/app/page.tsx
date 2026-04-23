@@ -1,10 +1,5 @@
-import { Container } from "@mantine/core";
-import { LeadsPage } from "@/features/leads/components/LeadsPage";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return (
-    <Container size="xl" py="xl">
-      <LeadsPage />
-    </Container>
-  );
+  redirect("/leads");
 }
