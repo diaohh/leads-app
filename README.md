@@ -2,16 +2,18 @@
 
 Aplicación frontend para gestionar leads de marketing: CRUD con filtros y paginación, dashboard de estadísticas y resumen ejecutivo generado con IA. Los datos viven en el navegador (repositorio mock con `localStorage`); el único componente server-side es un route handler que proxea la llamada al LLM para no exponer la API key.
 
-## Stack
+## Stack y por qué
 
-- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript.
-- **UI:** Mantine v9 para componentes (tabla, modales, datepicker, notificaciones, progress, etc.) + Tailwind v4 para layout puntual.
-- **Estado de servidor:** TanStack Query v5 sobre un repositorio mock async-first con latencia simulada.
-- **Estado de UI:** Zustand con persistencia en `localStorage` (filtros de la tabla).
-- **Formularios:** React Hook Form + Zod (schema compartido entre form y repositorio).
-- **Iconos:** `react-icons/fi` (Feather).
-- **IA:** Google Gemini (tier gratis) con proveedor local determinístico como fallback.
-- **Empaquetador / dev server:** Turbopack (nativo de Next 16).
+- **Next.js 16 (App Router) + React 19 + TypeScript** — Next permite tener rutas, server components y route handlers en un mismo proyecto, lo que habilita proteger la API key de Gemini server-side sin montar un backend aparte.
+- **Mantine v9** — cubre de fábrica los componentes complejos que pide la prueba (tabla con scroll sticky, modales, `DatePickerInput` con rango, notificaciones, `Progress.Root` segmentado, `AppShell` con sidebar responsivo). Todo accesible y consistente, sin armar cada pieza desde cero.
+- **Tailwind v4** — utilidades de layout y espaciado puntuales donde Mantine no aplica, sin romper el sistema de estilos de Mantine.
+- **TanStack Query v5** — maneja los estados loading/error/refetch que pide la prueba e invalida el cache de forma declarativa tras cada mutación (crear/editar/eliminar refresca tabla y dashboard automáticamente).
+- **Zustand** — el store de filtros es un objeto plano persistido en `localStorage`; Zustand da esta capacidad con mínima ceremonia, sin providers ni reducers, separado del cache de servidor.
+- **React Hook Form + Zod** — RHF mantiene los formularios performantes (renders controlados) y Zod define el schema de validación una sola vez, reutilizado en form y en la entrada del repositorio como defensa en profundidad.
+- **dayjs** — formateo de fechas y fechas relativas ("hace 2 días") en español, con una huella muy pequeña.
+- **react-icons** — set de iconos SVG consistente e importable por nombre.
+- **Google Gemini (tier gratis)** — generación real del resumen ejecutivo con modelo `gemini-flash-latest`, suficientemente rápido (1-3 s).
+- **Turbopack** — dev server nativo de Next 16; arranque y HMR rápidos sin configuración extra.
 
 ## Requisitos
 
@@ -36,6 +38,36 @@ La app queda en `http://localhost:3000`. La ruta raíz redirige a `/leads`.
 | `pnpm build`  | Build de producción.                                        |
 | `pnpm start`  | Sirve el build de producción.                               |
 | `pnpm lint`   | Corre ESLint sobre todo el proyecto.                        |
+
+## Cómo probar la aplicación
+
+Con el dev server corriendo (`pnpm dev`), abre `http://localhost:3000`. La ruta raíz redirige a `/leads`. La navegación entre secciones es por el sidebar de la izquierda (se colapsa en mobile con el burger del header).
+
+### `/leads` — CRUD
+- **Crear:** botón "Crear" arriba a la derecha → modal con nombre, email, teléfono, fuente, producto de interés y presupuesto. El nombre (mín. 2 caracteres), email y fuente son obligatorios; el resto opcional.
+- **Ver detalle:** clic sobre la fila → modal de solo lectura.
+- **Editar / Eliminar:** menú de acciones (⋮) al final de cada fila.
+- **Filtrar:** buscador por nombre/email (con debounce de 300 ms), `MultiSelect` de fuente, rango de fechas de creación. "Limpiar" resetea todos los filtros.
+- **Paginar:** 10 por página; el control aparece debajo de la tabla cuando hay resultados.
+- Los filtros y los datos **persisten al refrescar** el navegador.
+
+### `/dashboard` — estadísticas
+Se muestra automáticamente sobre todos los leads (no depende de los filtros de la tabla):
+- Total de leads y presupuesto promedio en la parte superior.
+- Cards con el conteo por fuente.
+- Barra segmentada con la distribución porcentual (tooltip al pasar el mouse sobre cada segmento).
+- Lista scrolleable de los leads de los últimos 7 días.
+
+Después de crear/editar/eliminar un lead en `/leads`, al volver a `/dashboard` las métricas se actualizan solas (TanStack Query invalida el cache).
+
+### `/ai-summary` — resumen con IA
+- Al entrar por primera vez, se dispara una llamada a Gemini y se muestran las 3 secciones (análisis general, fuente principal, recomendaciones).
+- El resultado queda cacheado en `localStorage`: al recargar la página o volver a entrar, aparece instantáneo sin volver a llamar al modelo.
+- El botón "Regenerar" (arriba a la derecha) fuerza una nueva llamada y actualiza el timestamp ("Generado hace X minutos").
+- Si la API key no está configurada, verás un error claro en la UI en lugar de un fallo silencioso.
+
+### Resetear el estado
+Todos los datos viven en `localStorage`. Para volver al seed inicial: DevTools → Application → Local Storage → borrar las keys que empiezan con `leads-app:v1:`. Al recargar, la tabla se rellena con los leads de `src/mocks/leads.json`.
 
 ## Variables de entorno
 
@@ -98,15 +130,31 @@ Estadísticas globales calculadas in-memory sobre todos los leads: total, presup
 ### Resumen con IA (`/ai-summary`)
 Resumen ejecutivo dividido en tres secciones (análisis general, fuente principal, recomendaciones). Al entrar, si no hay resumen cacheado, se genera automáticamente. Botón "Regenerar" para forzar una nueva llamada. El resultado se persiste en `localStorage`.
 
-## Persistencia
+## Datos mock
 
-Todo vive en `localStorage` bajo claves versionadas (`:v1:`):
+La aplicación no se conecta a ningún backend: todas las operaciones sobre leads viven en el navegador detrás de un repositorio mock. La idea es que la UI se comporte exactamente igual que con una API real (async, con latencia, con estados loading/error, con invalidaciones de cache) para que migrar a un backend real sea un cambio localizado.
 
-| Key                         | Dueño                  | Propósito                                       |
-| --------------------------- | ---------------------- | ----------------------------------------------- |
-| `leads-app:v1:leads`        | repositorio mock       | Seed + mutaciones CRUD                          |
-| `leads-app:v1:filters`      | Zustand                | Filtros de la tabla (no incluye paginación)     |
-| `leads-app:v1:ai-summary`   | storage de ai-summary  | Último resumen generado + timestamp + modelo    |
+### Cómo funciona
+
+**Semilla inicial** — `src/mocks/leads.json` trae 10 leads de ejemplo con distintas fuentes, fechas y presupuestos. En el primer render, el repositorio detecta que `localStorage` está vacío y vuelca ese JSON ahí; a partir de ese momento el seed deja de ser la fuente de verdad.
+
+**Interface del repositorio** — `src/features/leads/services/leads.repository.ts` define un contrato (`list`, `listAll`, `getById`, `create`, `update`, `remove`) que consumen hooks y features. La implementación actual (`leads.repository.mock.ts`) lee/escribe en `localStorage`; el día que haya backend se swapea por una implementación HTTP sin tocar el resto del código.
+
+**Latencia simulada** — cada método espera entre 200 y 400 ms (`simulatedLatency()` en `src/lib/delay.ts`) antes de resolver. Esto obliga a que la UI maneje correctamente los estados de carga que pide la prueba.
+
+**Validación** — antes de persistir, los métodos `create`/`update` pasan el input por el schema de Zod (`leadInputSchema`), mismo schema que usa el formulario — así si algún día la UI cambia, el repositorio sigue rechazando datos inválidos.
+
+### Claves de `localStorage`
+
+Todo va bajo un namespace versionado (`leads-app:v1:*`) para poder romper el formato en el futuro sin chocar con datos viejos:
+
+| Key                       | Dueño                  | Propósito                                    |
+| ------------------------- | ---------------------- | -------------------------------------------- |
+| `leads-app:v1:leads`      | repositorio mock       | Lista completa de leads tras el seed         |
+| `leads-app:v1:filters`    | Zustand                | Filtros de la tabla (sin paginación)         |
+| `leads-app:v1:ai-summary` | storage de ai-summary  | Último resumen generado + timestamp + modelo |
+
+Para volver al seed limpio: borra estas claves desde DevTools → Application → Local Storage y recarga.
 
 ## Integración con IA
 
